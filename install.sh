@@ -7,7 +7,7 @@
 # Non-interactive:  vpanel install | update | uninstall | start | stop | restart | status | reset-admin
 
 set -u
-REPO="${VPANEL_REPO:-minecraft015662-svg/claude}"          # GitHub  user/repo
+VPANEL_REPO=minecraft015662-svg/claude bash <(curl -fsSL https://raw.githubusercontent.com/minecraft015662-svg/claude/main/install.sh)"          # GitHub  user/repo
 BRANCH="${VPANEL_BRANCH:-main}"
 APP="${VPANEL_APP:-/opt/vpanel}"
 DATA="${VPANEL_DATA_DIR:-/opt/vpanel-data}"
