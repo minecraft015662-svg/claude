@@ -8,7 +8,29 @@ VPS control panel: nodes, staff access, web console, password reset, Termius lin
 2. Open `install.sh`, change `YOUR_USER/vpanel` on the `REPO=` line to your repo, commit.
 3. On your server, as root:
 
-       bash <(curl -fsSL https://raw.githubusercontent.com/YOUR_USER/vpanel/main/install.sh)
+        VPanel  VPS control panel
+  Status: not installed
+
+   1) Install
+   2) Update
+   3) Uninstall
+   4) Start      5) Stop      6) Restart
+   7) Status and logs
+   8) Change port / public URL
+   9) Reset admin login to admin / admin
+  10) Set Google / Discord login keys
+   0) Exit
+
+Choose an option: 1
+Installing system packages…
+✘ Set your GitHub repo first: edit REPO at the top of install.sh, or run  VPANEL_REPO=youruser/vpanel bash install.sh
+Press Enter to continue…
+
+
+
+
+
+
 
    A menu opens: Install / Update / Uninstall / Start / Stop / Restart / Status / Change port / Reset admin / Google+Discord keys.
    Afterwards just type `vpanel` to open the menu again.
