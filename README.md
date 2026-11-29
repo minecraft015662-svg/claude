@@ -1,19 +1,31 @@
 # VPanel
 
+VPS control panel: nodes, staff access, web console, password reset, Termius links, Google/Discord login, custom background.
+
+## Install on a server (one command)
+
+1. Upload this folder to a **public** GitHub repo (e.g. `youruser/vpanel`).
+2. Open `install.sh`, change `YOUR_USER/vpanel` on the `REPO=` line to your repo, commit.
+3. On your server, as root:
+
+       bash <(curl -fsSL https://raw.githubusercontent.com/YOUR_USER/vpanel/main/install.sh)
+
+   A menu opens: Install / Update / Uninstall / Start / Stop / Restart / Status / Change port / Reset admin / Google+Discord keys.
+   Afterwards just type `vpanel` to open the menu again.
+
+Login: **admin / admin** (change it in Settings). Allow the panel port (default 5000) in your firewall.
+
+## Connect a node (VPS)
+Panel -> All servers -> **Add node** -> enter node name + VPS IP -> copy the one command it shows -> run it on the VPS as root.
+The node turns Online in a few seconds. First set **Settings -> Panel public URL** (e.g. `http://PANEL_IP:5000`) so the VPS can reach the panel.
+Remove later: run the uninstall command shown in the node's setup page.
+
+## Run without installer (local)
     pip install -r requirements.txt
-    python server.py        # open http://localhost:5000
+    python server.py        # http://localhost:5000
+    python server.py --reset-admin
 
-First account you register = Owner. Host `demo` adds a simulated server so you can try everything.
-
-## Real servers
-Needs `paramiko` (in requirements.txt). Add VPS -> IP, user, password or private key. Passwords/keys are stored encrypted (key in `.secret`).
-Connect button gives the `ssh` command and an `ssh://` link that opens in Termius. Change Password runs `chpasswd` on the server.
-
-## Google / Discord login
-Set env vars before starting, redirect URI = `http://localhost:5000/auth/google/callback` (or `/auth/discord/callback`):
-
-    GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... DISCORD_CLIENT_ID=... DISCORD_CLIENT_SECRET=... python server.py
-
-Google: console.cloud.google.com > APIs & Services > Credentials > OAuth client (Web).
-Discord: discord.com/developers/applications > OAuth2.
-For a public domain also set `BASE_URL=https://panel.example.com` and run behind HTTPS.
+## Notes
+- Use HTTPS in front of the panel (Caddy/nginx) for real use, and set `TRUST_PROXY=1`. Node tokens travel over the panel URL.
+- Google/Discord: redirect URI `<panel url>/auth/google/callback` and `/auth/discord/callback`; set keys from the menu (option 10).
+- `host = demo` with "Advanced" adds a simulated server for testing.
