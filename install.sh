@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # VPanel installer and manager (menu).
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/YOUR_USER/vpanel/main/install.sh)
-#
+#   bash <(curl -fsSL https://raw.githubusercontent.com/minecraft015662-svg/claude/main/install.sh)
 # After installing, just type:  vpanel      to open this menu again.
 # Non-interactive:  vpanel install | update | uninstall | start | stop | restart | status | reset-admin
 
 set -u
-REPO="${VPANEL_REPO:-YOUR_USER/vpanel}"          # GitHub  user/repo
+REPO="${VPANEL_REPO:-minecraft015662-svg/vpanel}"          # GitHub  user/repo
 BRANCH="${VPANEL_BRANCH:-main}"
 APP="${VPANEL_APP:-/opt/vpanel}"
 DATA="${VPANEL_DATA_DIR:-/opt/vpanel-data}"
