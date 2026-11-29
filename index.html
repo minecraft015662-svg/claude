@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VPanel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0d13;--bg2:#10151e;--bg3:#171d2a;--ln:#232c3c;--tx:#e3e9f4;--mu:#7f8ca6;--ok:#34d399;--bad:#f87171;--wn:#fbbf24;--cy:#4cc9f0;--am:#f2b544;color-scheme:dark;--ui:'Manrope',system-ui,sans-serif;--mono:'Red Hat Mono',ui-monospace,monospace}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f3f5f9;--bg2:#fff;--bg3:#eaeef5;--ln:#d5dce8;--tx:#141a26;--mu:#5d6a82;--ok:#0f9d6b;--bad:#d64545;--wn:#a96a0a;--cy:#0b86b5;--am:#a86b0a;color-scheme:light}}
+:root[data-theme=light]{--bg:#f3f5f9;--bg2:#fff;--bg3:#eaeef5;--ln:#d5dce8;--tx:#141a26;--mu:#5d6a82;--ok:#0f9d6b;--bad:#d64545;--wn:#a96a0a;--cy:#0b86b5;--am:#a86b0a;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:13px/1.5 var(--ui);background:var(--bg);color:var(--tx);--role:var(--cy)}
+body.owner{--role:var(--am)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--role);outline-offset:2px}
+.mu{color:var(--mu)}.mono{font-family:var(--mono);font-size:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.logo i{width:20px;height:20px;border-radius:5px;background:conic-gradient(from 200deg,var(--cy),var(--am),var(--cy))}
+#gate{height:100%;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(60% 50% at 50% 0,color-mix(in srgb,var(--am) 14%,transparent),transparent),radial-gradient(50% 40% at 100% 100%,color-mix(in srgb,var(--cy) 12%,transparent),transparent)}
+.gc{width:400px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.gc h1{font-size:24px;letter-spacing:-.4px;margin-top:8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border:1px solid var(--ln);border-radius:9px;padding:3px}
+.tabs button{border:0;background:none;border-radius:6px;padding:7px;cursor:pointer;color:var(--mu);font-weight:600}
+.tabs button.on{background:var(--bg3);color:var(--tx)}
+input,select,textarea{background:var(--bg2);border:1px solid var(--ln);border-radius:7px;padding:9px 11px;width:100%}
+textarea{font-family:var(--mono);font-size:12px;resize:vertical;min-height:90px}
+.go,.pr{background:var(--role);color:#0a0d13;border:0;border-radius:7px;padding:9px 14px;font-weight:700;cursor:pointer}
+.go:disabled,.pr:disabled{opacity:.6;cursor:wait}
+.oa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.oa a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--tx);background:var(--bg2);border:1px solid var(--ln);border-radius:7px;padding:9px;font-weight:600}
+.oa a:hover{border-color:var(--mu)}
+.oa svg{width:16px;height:16px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px}.or::before,.or::after{content:'';flex:1;height:1px;background:var(--ln)}
+.err{color:var(--bad);font-size:12px;min-height:16px}
+#app{display:none;height:100%;flex-direction:column}
+body.in #app{display:flex}body.in #gate{display:none}
+.top{display:flex;align-items:center;gap:12px;padding:0 16px;height:50px;background:var(--bg2);border-bottom:1px solid var(--ln);box-shadow:0 1px 0 var(--role);flex-shrink:0}
+.pill{padding:2px 10px;border-radius:99px;font-weight:600;font-size:12px;color:var(--role);background:color-mix(in srgb,var(--role) 15%,transparent)}
+.srch{flex:1;max-width:300px;background:var(--bg);padding:6px 10px}
+.fl{flex:1}
+.av{width:24px;height:24px;border-radius:50%;background:var(--bg3);object-fit:cover}
+.ic{background:transparent;border:1px solid var(--ln);border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--mu)}
+.ic:hover{color:var(--tx);border-color:var(--mu)}
+.shell{flex:1;display:flex;min-height:0}
+nav{width:196px;background:var(--bg2);border-right:1px solid var(--ln);padding:12px 8px;display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+nav .g{font-size:11px;color:var(--mu);padding:8px 10px 4px}
+nav button{text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px;cursor:pointer;color:var(--mu);border-left:2px solid transparent}
+nav button:hover{background:var(--bg3);color:var(--tx)}
+nav button.on{background:color-mix(in srgb,var(--role) 13%,transparent);color:var(--role);border-left-color:var(--role);font-weight:600}
+main{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+h2{font-size:18px;letter-spacing:-.2px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{background:var(--bg2);border:1px solid var(--ln);border-radius:9px;padding:14px}
+.k{color:var(--mu);font-size:12px}.v{font:500 24px var(--mono);margin:2px 0}
+.tw{overflow-x:auto;background:var(--bg2);border:1px solid var(--ln);border-radius:9px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px;border-bottom:1px solid var(--ln)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;font-size:12px;color:var(--mu);padding:8px 12px;background:var(--bg3);white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--ln);white-space:nowrap;vertical-align:middle}
+tbody tr:hover{background:var(--bg3)}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px}
+.st::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.run,.ok{color:var(--ok)}.stop,.bad{color:var(--bad)}.wn{color:var(--wn)}
+.b{background:var(--bg3);border:1px solid var(--ln);border-radius:5px;padding:2px 9px;font-size:12px;cursor:pointer;margin-right:4px}
+.b:hover{border-color:var(--role);color:var(--role)}
+.b.x:hover{border-color:var(--bad);color:var(--bad)}
+.lk{color:var(--mu);font-size:12px}
+.meter{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;min-width:70px}
+.meter i{display:block;height:100%;background:var(--role);transition:width .4s}
+.meter.hot i{background:var(--bad)}
+.mrow{display:flex;align-items:center;gap:8px}.mrow .meter{flex:1;width:40px;min-width:40px}.mrow .mono{width:36px;text-align:right}
+td:last-child{white-space:normal;min-width:240px}td:last-child .b{margin-bottom:3px}
+.sw{width:38px;height:22px;border-radius:99px;border:1px solid var(--ln);background:var(--bg3);position:relative;cursor:pointer;flex-shrink:0}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--mu);transition:transform .15s}
+.sw.on{background:color-mix(in srgb,var(--role) 30%,transparent);border-color:var(--role)}
+.sw.on::after{transform:translateX(16px);background:var(--role)}
+.perm{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid var(--ln);gap:12px}
+.cons{display:none;background:#06080c;border-top:2px solid var(--role);height:230px;flex-direction:column;font:12px/1.6 var(--mono);flex-shrink:0}
+.cons.open{display:flex}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:4px 14px;background:var(--bg2);color:var(--role)}
+#cb{flex:1;overflow:auto;padding:6px 14px;color:#9fb0c8;white-space:pre-wrap;word-break:break-all}
+.cin{display:flex;gap:8px;padding:6px 14px;border-top:1px solid var(--ln);color:#34d399;align-items:center}
+.cin input{flex:1;background:none;border:0;outline:0;color:#e3e9f4;font:inherit;padding:0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--ln);padding:8px 14px;border-radius:8px;display:none;z-index:99;max-width:90%}
+#toast.bad{border-color:var(--bad)}
+#mdl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:50;padding:16px}
+#mdl.open{display:flex}
+.md{background:var(--bg2);border:1px solid var(--ln);border-radius:12px;width:460px;max-width:100%;max-height:92vh;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu)}
+.md .r{display:flex;justify-content:flex-end;gap:8px}
+.cp{display:flex;gap:6px}.cp code{flex:1;background:var(--bg);border:1px solid var(--ln);border-radius:7px;padding:8px 10px;font:12px var(--mono);overflow-x:auto;white-space:nowrap;color:var(--tx)}
+.hint{background:var(--bg3);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--mu)}
+.empty{padding:28px;text-align:center;color:var(--mu)}
+@media(max-width:760px){.shell{flex-direction:column}nav{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln)}nav .g{display:none}.cards{grid-template-columns:1fr 1fr}.srch{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="gate"><div class="gc">
+  <div class="logo"><i></i>VPanel</div>
+  <h1 id="gt">Sign in to your panel</h1>
+  <p class="mu" id="gs">Manage your VPS servers, staff and access in one place.</p>
+  <div class="tabs"><button class="on" id="tl" onclick="tab('login')">Sign in</button><button id="tr" onclick="tab('reg')">Create account</button></div>
+  <input id="nm" placeholder="Full name" autocomplete="name" style="display:none">
+  <input id="em" type="email" placeholder="Email" autocomplete="email">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submit()">
+  <div class="err" id="ge"></div>
+  <button class="go" id="gb" onclick="submit()">Sign in</button>
+  <div class="or">or continue with</div>
+  <div class="oa">
+    <a href="/auth/google"><svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.2 6.2 0 010-12.4c2 0 3.3.9 4.1 1.6l2.8-2.7A10 10 0 0012 2a10 10 0 100 20c5.8 0 9.6-4 9.6-9.8 0-.7-.1-1.2-.2-2z"/></svg>Google</a>
+    <a href="/auth/discord"><svg viewBox="0 0 24 24" fill="#5865F2"><path d="M20 4.4A17 17 0 0015.8 3l-.5 1a15 15 0 00-4.6 0l-.5-1A17 17 0 005.9 4.4C3.2 8.4 2.5 12.300 2.800 16.200a17 17 0 005.200 2.600l1.100-1.800c-.6-.2-1.200-.5-1.700-.9l.4-.3a12 12 0 0010.400 0l.4.300c-.5.400-1.100.7-1.700.9l1.100 1.800a17 17 0 005.200-2.600c.4-4.500-.7-8.400-2.800-11.800zM9.500 13.800c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2zm5 0c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2z"/></svg>Discord</a>
+  </div>
+  <small class="mu">The first account created becomes the Owner. Everyone after is Staff until the owner changes it.</small>
+</div></section>
+
+<div id="app">
+  <header class="top"><div class="logo"><i></i>VPanel</div><span class="pill" id="pill"></span>
+    <input class="srch" id="q" placeholder="Search servers, customers, IPs" oninput="Q=this.value.toLowerCase();paint()">
+    <span class="fl"></span><img class="av" id="av" alt="" style="display:none"><span class="mu" id="who"></span>
+    <button class="ic" onclick="theme()">Theme</button><button class="ic" onclick="logout()">Sign out</button></header>
+  <div class="shell"><nav id="nav"></nav><main id="view"></main></div>
+  <div class="cons" id="cons"><div class="ch"><span id="ct"></span><button class="ic" onclick="closeC()">Close</button></div><div id="cb"></div><div class="cin"><span id="cp"></span><input id="cin" onkeydown="key(event)" autocomplete="off" spellcheck="false" placeholder="type a command, press Enter"></div></div>
+</div>
+<div id="mdl" onclick="if(event.target===this)closeM()"></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(p,m='GET',b){const r=await fetch(p,{method:m,headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}if(r.status===401&&S.user){S.user=null;showGate()}if(!r.ok)throw new Error(j.error||'Request failed');return j}
+function toast(t,bad){const e=$('#toast');e.textContent=t;e.className=bad?'bad':'';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+const S={user:null,oauth:{},ssh:false,settings:{},servers:[],stats:{},users:[],audit:[]};
+let mode='login',view='',Q='',poll,CV=null;
+
+/* ---------- auth ---------- */
+function tab(m){mode=m;$('#tl').classList.toggle('on',m==='login');$('#tr').classList.toggle('on',m==='reg');$('#nm').style.display=m==='reg'?'':'none';$('#gb').textContent=m==='reg'?'Create account':'Sign in';$('#gt').textContent=m==='reg'?'Create your account':'Sign in to your panel';$('#pw').autocomplete=m==='reg'?'new-password':'current-password';$('#ge').textContent=''}
+async function submit(){const b=$('#gb');b.disabled=true;$('#ge').textContent='';try{const d=mode==='reg'?{name:$('#nm').value,email:$('#em').value,password:$('#pw').value}:{email:$('#em').value,password:$('#pw').value};const r=await api(mode==='reg'?'/api/register':'/api/login','POST',d);S.user=r.user;await boot()}catch(e){$('#ge').textContent=e.message}b.disabled=false}
+async function logout(){await api('/api/logout','POST',{});clearInterval(poll);S.user=null;showGate()}
+function showGate(){document.body.className='';closeC();$('#pw').value=''}
+function theme(){const d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');d.dataset.theme=c==='dark'?'light':'dark'}
+
+async function boot(){
+  const m=await api('/api/me');S.oauth=m.oauth;S.ssh=m.ssh;S.settings=m.settings;
+  const e=new URLSearchParams(location.search).get('err');if(e){$('#ge').textContent=e;history.replaceState({},'','/')}
+  if(!m.user){S.user=null;return showGate()}
+  S.user=m.user;const o=S.user.role==='owner';
+  document.body.className='in '+(o?'owner':'staff');
+  $('#pill').textContent=o?'Owner area':'Staff area';$('#who').textContent=S.user.name;
+  const a=$('#av');if(S.user.avatar){a.src=S.user.avatar;a.style.display=''}else a.style.display='none';
+  go(o?'overview':'vms');clearInterval(poll);poll=setInterval(refreshStats,6000)
+}
+const NAV={owner:[['Cluster'],['overview','Overview'],['vms','All servers'],['Team'],['staff','Staff and access'],['audit','Audit log']],staff:[['My work'],['vms','Assigned servers']]};
+function go(v){view=v;$('#nav').innerHTML=NAV[S.user.role].map(([a,b])=>b?`<button class="${a===v?'on':''}" onclick="go('${a}')">${b}</button>`:`<div class="g">${a}</div>`).join('');load()}
+async function load(){
+  try{S.servers=(await api('/api/servers')).servers;
+    if(S.user.role==='owner'){S.users=(await api('/api/users')).users;if(view==='audit')S.audit=(await api('/api/audit')).rows}}catch(e){toast(e.message,1)}
+  paint();refreshStats()
+}
+async function refreshStats(){
+  if(!S.user||!['overview','vms'].includes(view))return;
+  await Promise.all(S.servers.map(async s=>{try{S.stats[s.id]=await api(`/api/servers/${s.id}/stats`)}catch(e){S.stats[s.id]={online:false}}}));
+  if(!$('#mdl').classList.contains('open')&&document.activeElement.tagName!=='INPUT')paint()
+}
+function paint(){$('#view').innerHTML=V[view]()}
+
+/* ---------- helpers ---------- */
+const up=s=>{s=+s||0;const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`};
+const meter=v=>v==null?'<span class="mu">–</span>':`<div class="mrow"><div class="meter ${v>85?'hot':''}"><i style="width:${v}%"></i></div><span class="mono">${Math.round(v)}%</span></div>`;
+const stat=(k,v,s)=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="mu">${s}</div></div>`;
+const ago=t=>new Date(t*1000).toLocaleString([], {hour12:false,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function modal(h){$('#mdl').innerHTML=`<div class="md">${h}</div>`;$('#mdl').classList.add('open')}
+function closeM(){$('#mdl').classList.remove('open')}
+function copy(t){navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Copy failed',1))}
+const sv=id=>S.servers.find(x=>x.id==id);
+
+/* ---------- server actions ---------- */
+function acts(s){const o=S.user.role==='owner',st=S.settings;const on=S.stats[s.id]?.online;
+  return `<button class="b" onclick="connectM(${s.id})">Connect</button>`+
+  ((o||st.staff_console)&&on?`<button class="b" onclick="openC(${s.id})">Console</button>`:'')+
+  ((o||st.staff_password)?`<button class="b" onclick="passM(${s.id})">Password</button>`:'')+
+  ((o||st.staff_power)&&on?`<button class="b" onclick="pwr(${s.id},'reboot')">Restart</button><button class="b x" onclick="pwr(${s.id},'shutdown')">Shut down</button>`:(!o&&!st.staff_power?'<span class="lk">Power locked</span>':''))+
+  (o?`<button class="b" onclick="assignM(${s.id})">Assign</button><button class="b x" onclick="delM(${s.id})">Remove</button>`:'')}
+function connectM(id){const s=sv(id);modal(`<h2>Connect to ${esc(s.name)}</h2>
+<div class="f">SSH command<div class="cp"><code>${esc(s.ssh_cmd)}</code><button class="ic" onclick="copy('${esc(s.ssh_cmd)}')">Copy</button></div></div>
+<div class="f">Termius / SSH link<div class="cp"><code>${esc(s.termius)}</code><button class="ic" onclick="copy('${esc(s.termius)}')">Copy</button></div></div>
+<div class="hint"><b>Termius:</b> New Host, then Address <span class="mono">${esc(s.host)}</span>, Port <span class="mono">${s.port}</span>, Username <span class="mono">${esc(s.username)}</span>. Use the password you set here (or your key). The link above opens directly in Termius on most devices.</div>
+<div class="r"><a class="pr" style="text-decoration:none" href="${esc(s.termius)}">Open in Termius</a><button class="ic" onclick="closeM()">Close</button></div>`)}
+function passM(id){const s=sv(id);modal(`<h2>Change password</h2><p class="mu">Sets the password on the server itself (via chpasswd), so Termius and SSH use the new one immediately.</p>
+<div class="f">Server user<input id="pu" value="${esc(s.username)}"></div>
+<div class="f">New password<input id="pn" type="text" autocomplete="off" placeholder="8+ characters"><button class="ic" style="align-self:flex-start;margin-top:4px" onclick="$('#pn').value=gen()">Generate strong password</button></div>
+<div class="err" id="pe"></div>
+<div class="r"><button class="ic" onclick="closeM()">Cancel</button><button class="pr" id="pb" onclick="doPass(${id})">Set password</button></div>`)}
+const gen=()=>{const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789@#%+=',a=new Uint32Array(18);crypto.getRandomValues(a);return Array.from(a,x=>c[x%c.length]).join('')};
+async function doPass(id){const b=$('#pb');b.disabled=true;$('#pe').textContent='';try{await api(`/api/servers/${id}/password`,'POST',{username:$('#pu').value,password:$('#pn').value});closeM();toast('Password changed on the server');load()}catch(e){$('#pe').textContent=e.message}b.disabled=false}
+async function pwr(id,a){if(!confirm(`${a==='reboot'?'Restart':'Shut down'} ${sv(id).name}?`))return;try{await api(`/api/servers/${id}/power`,'POST',{action:a});toast(a==='reboot'?'Restart sent':'Shutdown sent');S.stats[id]={online:false};paint()}catch(e){toast(e.message,1)}}
+function delM(id){const s=sv(id);modal(`<h2>Remove ${esc(s.name)}?</h2><p class="mu">This only removes it from VPanel. The server itself is not touched.</p><div class="r"><button class="ic" onclick="closeM()">Cancel</button><button class="pr" style="background:var(--bad)" onclick="delS(${id})">Remove</button></div>`)}
+async function delS(id){try{await api('/api/servers/'+id,'DELETE');closeM();load()}catch(e){toast(e.message,1)}}
+function assignM(id){const s=sv(id);modal(`<h2>Assign ${esc(s.name)}</h2><div class="f">Staff member<select id="as"><option value="">Nobody</option>${S.users.filter(u=>u.role==='staff').map(u=>`<option value="${u.id}" ${s.assigned==u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></div><div class="r"><button class="ic" onclick="closeM()">Cancel</button><button class="pr" onclick="doAssign(${id})">Save</button></div>`)}
+async function doAssign(id){try{await api(`/api/servers/${id}/assign`,'POST',{user:+$('#as').value||null});closeM();load()}catch(e){toast(e.message,1)}}
+function addM(){modal(`<h2>Add a VPS</h2>
+<div class="f">Name<input id="an" placeholder="web-prod"></div>
+<div class="f">IP or hostname<input id="ah" placeholder="203.0.113.10  (type demo to try a simulated server)"></div>
+<div style="display:grid;grid-template-columns:1fr 90px;gap:8px"><div class="f">SSH user<input id="au" value="root"></div><div class="f">Port<input id="ap" type="number" value="22"></div></div>
+<div class="f">Login method<select id="am" onchange="$('#ak').style.display=this.value==='key'?'':'none';$('#as1').style.display=this.value==='key'?'none':''"><option value="password">Password</option><option value="key">Private key</option></select></div>
+<div class="f" id="as1">SSH password<input id="asx" type="password" autocomplete="off"></div>
+<div class="f" id="ak" style="display:none">Private key (PEM)<textarea id="akx" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea></div>
+<div class="f">Customer<input id="ac" placeholder="Optional"></div>
+${S.ssh?'':'<div class="hint">SSH library missing on this machine. Run <span class="mono">pip install paramiko</span> and restart to add real servers. The <b>demo</b> host works without it.</div>'}
+<div class="err" id="ae"></div>
+<div class="r"><button class="ic" onclick="closeM()">Cancel</button><button class="pr" id="ab" onclick="doAdd()">Connect and add</button></div>`)}
+async function doAdd(){const b=$('#ab'),k=$('#am').value==='key';b.disabled=true;b.textContent='Connecting…';$('#ae').textContent='';
+  try{await api('/api/servers','POST',{name:$('#an').value,host:$('#ah').value,username:$('#au').value,port:$('#ap').value,auth:$('#am').value,secret:k?$('#akx').value:$('#asx').value,customer:$('#ac').value});closeM();toast('Server added');load()}
+  catch(e){$('#ae').textContent=e.message;b.disabled=false;b.textContent='Connect and add'}}
+
+/* ---------- console ---------- */
+function openC(id){const s=sv(id);CV=s;$('#ct').textContent=`Console: ${s.name} (${s.host})`;$('#cp').textContent=`${s.username}@${s.name}:~#`;$('#cb').textContent=`Connected to ${s.host}.\nEach command runs on the server over SSH. Interactive programs (vim, top) are not supported here, use Termius for those.\n`;$('#cons').classList.add('open');$('#cin').focus()}
+function closeC(){$('#cons').classList.remove('open');CV=null}
+async function key(e){if(e.key!=='Enter'||!CV)return;const i=e.target,c=i.value.trim(),b=$('#cb');i.value='';if(!c)return;if(c==='clear'){b.textContent='';return}
+  b.textContent+=`${$('#cp').textContent} ${c}\n`;i.disabled=true;
+  try{const r=await api(`/api/servers/${CV.id}/exec`,'POST',{cmd:c});b.textContent+=r.out+(r.out&&!r.out.endsWith('\n')?'\n':'')}catch(x){b.textContent+='error: '+x.message+'\n'}
+  i.disabled=false;i.focus();b.scrollTop=b.scrollHeight}
+
+/* ---------- team ---------- */
+async function perm(k){try{await api('/api/settings','POST',{[k]:!S.settings[k]});S.settings[k]=!S.settings[k];paint()}catch(e){toast(e.message,1)}}
+async function role(id,r){try{await api(`/api/users/${id}/role`,'POST',{role:r});load()}catch(e){toast(e.message,1)}}
+async function rmU(id){if(!confirm('Remove this account?'))return;try{await api('/api/users/'+id,'DELETE');load()}catch(e){toast(e.message,1)}}
+
+/* ---------- views ---------- */
+const V={
+overview(){const on=S.servers.filter(s=>S.stats[s.id]?.online).length,st=Object.values(S.stats).filter(x=>x.online);
+  const avg=k=>st.length?Math.round(st.reduce((a,x)=>a+(x[k]||0),0)/st.length)+'%':'–';
+  return `<h2>Overview</h2><div class="cards">${stat('Servers online',on+'/'+S.servers.length,S.servers.length-on+' offline or unchecked')}${stat('Avg CPU',avg('cpu'),'Across online servers')}${stat('Avg RAM',avg('ram'),'Across online servers')}${stat('Team',S.users.length,S.users.filter(u=>u.role==='staff').length+' staff')}</div>
+  ${S.servers.length?V.table(S.servers.slice(0,5),'Servers'):`<div class="tw"><div class="empty">No servers yet. <button class="pr" onclick="go('vms');setTimeout(addM,50)">Add your first VPS</button></div></div>`}`},
+table(list,title){const o=S.user.role==='owner';
+  return `<div class="tw"><div class="bar"><span class="lk">${esc(title)}: ${list.length}</span>${o?'<button class="pr" onclick="addM()">Add VPS</button>':''}</div><table><thead><tr><th>Name</th><th>Host</th><th>Customer</th><th>Status</th><th>CPU</th><th>RAM</th><th>Disk</th><th>Uptime</th><th>Actions</th></tr></thead><tbody>${list.map(s=>{const t=S.stats[s.id];return `<tr><td><b>${esc(s.name)}</b><div class="lk">${esc(s.os||t?.os||'')}</div></td><td class="mono">${esc(s.username)}@${esc(s.host)}:${s.port}</td><td>${esc(s.customer)}</td><td>${!t?'<span class="mu">Checking…</span>':t.online?'<span class="st run">Online</span>':`<span class="st stop" title="${esc(t.error||'')}">Offline</span>`}</td><td>${meter(t?.online?t.cpu:null)}</td><td>${meter(t?.online?t.ram:null)}</td><td>${meter(t?.online?t.disk:null)}</td><td class="mono">${t?.online?up(t.uptime):'–'}</td><td>${acts(s)}</td></tr>`}).join('')||`<tr><td colspan="9" class="empty">No servers ${o?'yet. Click Add VPS.':'assigned to you yet.'}</td></tr>`}</tbody></table></div>`},
+vms(){const o=S.user.role==='owner';const l=S.servers.filter(s=>!Q||(s.name+s.customer+s.host).toLowerCase().includes(Q));return `<h2>${o?'All servers':'Assigned servers'}</h2>${V.table(l,o?'Servers':'Assigned to you')}`},
+staff(){const st=S.settings;const sw=(k,t,d)=>`<div class="perm"><div>${t}<div class="lk">${d}</div></div><button class="sw ${st[k]?'on':''}" role="switch" aria-checked="${!!st[k]}" aria-label="${t}" onclick="perm('${k}')"></button></div>`;
+  return `<h2>Staff and access</h2><div class="tw"><div class="bar"><b>What staff can do on their assigned servers</b></div>${sw('staff_power','Power actions','Restart and shut down')}${sw('staff_console','Console access','Run commands from the web console')}${sw('staff_password','Change passwords','Set user passwords on the server')}</div>
+  <div class="tw"><div class="bar"><b>Accounts</b><span class="lk">People sign up from the login page, then you give them servers</span></div><table><thead><tr><th>Name</th><th>Email</th><th>Login</th><th>Role</th><th>Servers</th><th></th></tr></thead><tbody>${S.users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td class="mu">${esc(u.provider)}</td><td><span class="${u.role==='owner'?'wn':'ok'}">${u.role==='owner'?'Owner':'Staff'}</span></td><td class="mono">${u.vms}</td><td>${u.id===S.user.id?'<span class="lk">You</span>':`<button class="b" onclick="role(${u.id},'${u.role==='owner'?'staff':'owner'}')">Make ${u.role==='owner'?'staff':'owner'}</button><button class="b x" onclick="rmU(${u.id})">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <p class="lk">Staff only see servers assigned to them. Adding or removing servers, accounts and this page stay owner-only.</p>`},
+audit(){return `<h2>Audit log</h2><div class="tw"><table><thead><tr><th>Time</th><th>Who</th><th>Action</th></tr></thead><tbody>${S.audit.map(a=>`<tr><td class="mono mu">${ago(a.ts)}</td><td><b>${esc(a.who)}</b></td><td>${esc(a.action)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Nothing yet.</td></tr>'}</tbody></table></div>`}};
+boot();
+</script>
+</body>
+</html>
