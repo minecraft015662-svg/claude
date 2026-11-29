@@ -7,7 +7,7 @@
 # Non-interactive:  vpanel install | update | uninstall | start | stop | restart | status | reset-admin
 
 set -u
-VPANEL_REPO=minecraft015662-svg/claude bash <(curl -fsSL https://raw.githubusercontent.com/minecraft015662-svg/claude/main/install.sh)"          # GitHub  user/repo
+REPO="${VPANEL_REPO:-minecraft015662-svg/claude}"          # GitHub  user/repo
 BRANCH="${VPANEL_BRANCH:-main}"
 APP="${VPANEL_APP:-/opt/vpanel}"
 DATA="${VPANEL_DATA_DIR:-/opt/vpanel-data}"
@@ -81,6 +81,7 @@ fetch_code() {
   mkdir -p "$APP"
   find "$APP" -mindepth 1 -maxdepth 1 ! -name venv -exec rm -rf {} +
   cp -r "$tmp"/. "$APP"/ && rm -rf "$tmp" "$APP/.git"
+  find "$APP" -name '*.sh' -exec sed -i 's/\r$//' {} + 2>/dev/null
 }
 
 make_venv() {
@@ -138,7 +139,7 @@ DISCORD_CLIENT_SECRET=
 EOF
   chmod 600 "$ENVF"
   has_systemd && write_unit || warn "No systemd found: VPanel will run as a background process (it will not auto-start on reboot)."
-  install -m755 "$APP/install.sh" "$BIN" 2>/dev/null || true
+  install -m755 "$APP/install.sh" "$BIN" 2>/dev/null && sed -i 's/\r$//' "$BIN" || true
   command -v ufw >/dev/null && ufw status 2>/dev/null | grep -q active && { ufw allow "$port"/tcp >/dev/null && ok "Opened port $port in ufw"; }
   svc start; sleep 2
   if is_running; then
@@ -156,7 +157,7 @@ do_update() {
   fetch_code || return
   make_venv || return
   has_systemd && write_unit
-  install -m755 "$APP/install.sh" "$BIN" 2>/dev/null || true
+  install -m755 "$APP/install.sh" "$BIN" 2>/dev/null && sed -i 's/\r$//' "$BIN" || true
   svc restart; sleep 2; is_running && ok "Updated and restarted (your data was kept)" || die "Did not restart. Check the logs."
 }
 
